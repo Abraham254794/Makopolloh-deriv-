@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Makopolloh Deriv Chart</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{background:#0d1117;color:white;font-family:sans-serif;text-align:center;padding:20px}
+h1{color:#00ff88}
+#price{font-size:50px;font-weight:bold;margin:20px}
+#digits{display:flex;justify-content:center;gap:5px;flex-wrap:wrap}
+.digit{background:#222;padding:10px 15px;border-radius:10px;font-size:20px}
+#status{color:yellow}
+</style>
+</head>
+<body>
+<h1>MAKOPOLLOH DERIV CHART</h1>
+<p>Volatility 100 Index - Live Price</p>
+<div id="price">Connecting...</div>
+<p id="status">Inaunganisha kwa Deriv...</p>
+<h3>Last Digits (Historia):</h3>
+<div id="digits"></div>
+<p style="font-size:12px;color:#aaa;margin-top:30px">Hii site inaonyesha bei live tu. Haiwezi kutabiri digit inayokuja. Trade kwa risk yako.</p>
+<script>
+const ws = new WebSocket('wss://ws.derivws.com/websockets/v3?app_id=1089');
+ws.onopen = () => {
+  ws.send(JSON.stringify({ticks:'R_100'}));
+  document.getElementById('status').innerText = 'Imeunganishwa! Bei live inakuja...';
+};
+ws.onmessage = (msg) => {
+  const data = JSON.parse(msg.data);
+  if(data.tick){
+    const price = data.tick.quote.toString();
+    document.getElementById('price').innerText = price;
+    const lastDigit = price.slice(-1);
+    const div = document.createElement('div');
+    div.className = 'digit';
+    div.innerText = lastDigit;
+    const box = document.getElementById('digits');
+    box.prepend(div);
+    if(box.children.length > 20) box.removeChild(box.lastChild);
+  }
+};
+</script>
+</body>
+  </html>
